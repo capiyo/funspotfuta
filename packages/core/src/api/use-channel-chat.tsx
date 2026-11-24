@@ -844,9 +844,9 @@ export function useChannelChat({
         };
     }, []);
 
-    // ── Deliver (WebSocket, reconnect-and-retry) ────────────────
-    // The actual payload lives in ./send-channel-message so every screen
-    // sends identically.
+    // ── Deliver (REST persistence, WebSocket live echo) ──────────
+    // REST is authoritative for message creation and replies. The backend
+    // broadcasts the saved message to the room for realtime subscribers.
     const deliver = useCallback(
         async (
             tempId: string,
