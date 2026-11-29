@@ -8,6 +8,7 @@ const fixture = {
   home_team: 'Arsenal',
   away_team: 'Chelsea',
   league: 'Premier League',
+  channel_id: 'match-details-channel',
   date: new Date(Date.now() + 3600000).toISOString(),
   status: 'soon',
   is_live: false,
@@ -88,17 +89,27 @@ try {
     contentType: 'application/json',
     body: JSON.stringify([fixture]),
   }));
-  await page.route(/\/api\/channels\/all(?:\?.*)?$/, route => route.fulfill({
-    status: 200, contentType: 'application/json', body: JSON.stringify({ channels: [] }),
+  const channel = { id: 'match-details-channel', channel_id: 'match-details-channel', name: 'Premier League', members: [], member_count: 12, is_public: true, is_approved: true, is_active: true };
+  await page.route('**/api/channels/all**', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify({ channels: [channel] }),
   }));
   await page.route('**/api/channels/user/match-details-user', route => route.fulfill({
-    status: 200, contentType: 'application/json', body: JSON.stringify({ channels: [] }),
+    status: 200, contentType: 'application/json', body: JSON.stringify({ channels: [channel] }),
   }));
   await page.route(/\/api\/posts(?:\/[^?]*)?(?:\?.*)?$/, route => route.fulfill({
     status: 200, contentType: 'application/json', body: JSON.stringify({ posts: [], success: true, stats: {}, pagination: {} }),
   }));
   await page.route('**/api/votes/votes/user/match-details-user', route => route.fulfill({
     status: 200, contentType: 'application/json', body: JSON.stringify([]),
+  }));
+  await page.route('**/api/actions/vote/fixture/**/voters', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify([]),
+  }));
+  await page.route('**/api/votes/votes/fixture/**', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify([]),
+  }));
+  await page.route('**/api/channels/*/fixtures/*/unread/*', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify({ unread_count: 0 }),
   }));
   await page.route('https://clash-api-m5mr.onrender.com/api/games/*/lineups', route => route.fulfill({
     status: 200,
