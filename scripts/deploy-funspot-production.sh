@@ -2,7 +2,6 @@
 set -Eeuo pipefail
 
 readonly SITE_ID="ae14de5d-a44e-460f-86c7-5bbde4f0efa2"
-readonly APP_FILTER="funspot-web"
 readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly WEB_DIR="$REPO_ROOT/apps/web"
 readonly DIST_DIR="$WEB_DIR/dist"
@@ -21,7 +20,6 @@ printf '\n== Funspot production deployment ==\n'
 printf 'Repository: %s\n' "$REPO_ROOT"
 printf 'Branch:     %s\n' "$(git branch --show-current)"
 printf 'Site:       https://www.funspot.co.ke (%s)\n' "$SITE_ID"
-printf 'Monorepo app: %s\n' "$APP_FILTER"
 
 if [[ "$DEPLOY_ONLY" != "1" ]]; then
   printf 'Contact:    %s\n\n' "$FUNSPOT_CONTACT_EMAIL"
@@ -51,9 +49,10 @@ for required_file in \
   "$DIST_DIR/app/index.html" \
   "$DIST_DIR/robots.txt" \
   "$DIST_DIR/sitemap.xml" \
-  "$DIST_DIR/ads.txt"; do
+  "$DIST_DIR/ads.txt" \
+  "$REPO_ROOT/netlify.toml"; do
   if [[ ! -f "$required_file" ]]; then
-    printf 'ERROR: Missing build output: %s\n' "$required_file" >&2
+    printf 'ERROR: Missing required deployment file: %s\n' "$required_file" >&2
     exit 1
   fi
 done
@@ -64,20 +63,22 @@ else
   NETLIFY_DIST_DIR="$DIST_DIR"
 fi
 
-# Explicitly bind the detected monorepo app to the existing production site.
-# The filter prevents Netlify CLI from prompting for an app or selecting
-# the wrong workspace. The site ID prevents creation of a new project.
-printf '\n== Linking %s to the existing production site ==\n' "$APP_FILTER"
-"$NPM_BIN" exec --yes --package=netlify-cli@latest -- netlify link \
-  --filter "$APP_FILTER" \
-  --id "$SITE_ID"
+# Run Netlify CLI outside the monorepo. Its monorepo resolver otherwise
+# intercepts manual --dir deployments and attempts workspace project lookup.
+# The temporary directory carries the site's redirects/config while --site
+# pins the upload to the existing production site.
+DEPLOY_CONTEXT="$(mktemp -d "${TMPDIR:-/tmp}/funspot-netlify-deploy.XXXXXX")"
+trap 'rm -rf "$DEPLOY_CONTEXT"' EXIT
+cp "$REPO_ROOT/netlify.toml" "$DEPLOY_CONTEXT/netlify.toml"
 
-printf '\n== Deploying production files ==\n'
-"$NPM_BIN" exec --yes --package=netlify-cli@latest -- netlify deploy \
-  --filter "$APP_FILTER" \
-  --site "$SITE_ID" \
-  --dir "$NETLIFY_DIST_DIR" \
-  --prod \
-  --no-build
+printf '\n== Deploying prebuilt files to the pinned production site ==\n'
+(
+  cd "$DEPLOY_CONTEXT"
+  "$NPM_BIN" exec --yes --package=netlify-cli@latest -- netlify deploy \
+    --site "$SITE_ID" \
+    --dir "$NETLIFY_DIST_DIR" \
+    --prod \
+    --no-build
+)
 
 printf '\nProduction deployment command completed.\n'
