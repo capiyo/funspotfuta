@@ -33,7 +33,8 @@ try {
   // Seed the same encrypted IndexedDB session used by the application.
   // Legacy localStorage credentials are intentionally ignored and erased by
   // the auth migration, so they cannot authenticate this browser test.
-  await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  // Use a same-origin static asset so AuthProvider cannot race the session seed.
+  await page.goto(new URL('/notification-url-normalizer.js', baseURL).toString(), { waitUntil: 'load', timeout: 45000 });
   await page.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('funspot-query-cache', 2);
@@ -83,7 +84,6 @@ try {
       db.close();
     }
   });
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.route(/\/api\/games(?:\/[^?]*)?(?:\?.*)?$/, route => route.fulfill({
     status: 200,
     contentType: 'application/json',
