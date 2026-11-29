@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const baseURL = process.env.VERIFY_BASE_URL || 'http://127.0.0.1:4173/';
 const fixture = {
+  _id: 'match-details-tabs-fixture',
   id: 'match-details-tabs-fixture',
   match_id: 'match-details-tabs-fixture',
   home_team: 'Arsenal',
