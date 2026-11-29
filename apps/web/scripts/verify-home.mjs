@@ -211,9 +211,9 @@ try {
     await page.waitForSelector('.home-screen .feed-column .post-card', { timeout: 45000 });
     await page.locator('.home-screen .feed-column button[aria-label="Comments"]').first().click();
     await page.waitForURL(url => /^\/app\/comments\//.test(url.pathname), { timeout: 10000 });
-    await page.waitForSelector('[aria-label="Comments"]', { timeout: 15000 });
+    await page.waitForSelector('section[role="dialog"][aria-label="Comments"]', { state: 'visible', timeout: 15000 });
     const commentsModal = await page.evaluate(() => ({
-      dialog: document.querySelector('[aria-label="Comments"]')?.getBoundingClientRect().toJSON(),
+      dialog: document.querySelector('section[role="dialog"][aria-label="Comments"]')?.getBoundingClientRect().toJSON(),
       radius: document.querySelector('[aria-label="Comments"]')
         ? getComputedStyle(document.querySelector('[aria-label="Comments"]')).borderRadius
         : '0px',
