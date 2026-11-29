@@ -537,7 +537,7 @@ export const NotificationService = {
         }
     },
 
-    async getPendingJoinRequests(): Promise<Record<string, any>[]> {
+    async getPendingJoinRequests(): Promise<Record<string, unknown>[]> {
         try {
             const raw = await readString(K_PENDING_JOIN_REQUESTS);
             if (!raw) return [];
@@ -549,7 +549,7 @@ export const NotificationService = {
         }
     },
 
-    async getPendingRequestsForChannel(channelId: string): Promise<Record<string, any>[]> {
+    async getPendingRequestsForChannel(channelId: string): Promise<Record<string, unknown>[]> {
         const all = await this.getPendingJoinRequests();
         return all.filter((r) => r.channel_id === channelId);
     },
@@ -1148,7 +1148,7 @@ export const NotificationService = {
         soundEnabled?: boolean;
         authToken?: string;
     }): Promise<boolean> {
-        const { userId, voteAlerts, likeAlerts, commentAlerts, authToken } = args;
+        const { userId, voteAlerts, likeAlerts, commentAlerts, messageAlerts = true, mentionAlerts = true, replyAlerts = true, reactionAlerts = true, pushEnabled = true, showPreview = true, soundEnabled = true, authToken } = args;
         try {
             const res = await fetch(`${API_BASE_URL}/notifications/preferences`, {
                 method: 'PUT',

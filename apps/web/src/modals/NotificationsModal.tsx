@@ -74,6 +74,7 @@ export default function NotificationsModal({ visible, onClose }: { visible: bool
         if (cancelled) return;
         setSummary({ notifications: counts.unread_notifications, comments: counts.unread_comments });
         setPrefs(p);
+        setItems(inbox);
       } catch {
         if (!cancelled) setSummary({ notifications: 0, comments: 0 });
       } finally {
