@@ -29,11 +29,60 @@ try {
     if (response.url().includes('/api/games')) apiResponses.push({ status: response.status(), url: response.url(), contentType: response.headers()['content-type'] ?? '' });
   });
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.addInitScript(() => {
-    localStorage.setItem('usertoken', 'match-details-test-token');
-    localStorage.setItem('user', JSON.stringify({ id: 'match-details-user', username: 'Match Details Tester' }));
-    localStorage.setItem('isLoggedIn', 'true');
+  // Seed the same encrypted IndexedDB session used by the application.
+  // Legacy localStorage credentials are intentionally ignored and erased by
+  // the auth migration, so they cannot authenticate this browser test.
+  await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('funspot-query-cache', 2);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains('persisted-clients')) database.createObjectStore('persisted-clients');
+        if (!database.objectStoreNames.contains('encryption-keys')) database.createObjectStore('encryption-keys');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      for (const [keyId, value] of [
+        ['FUNSPOT_AUTH_TOKEN', 'match-details-test-token'],
+        ['FUNSPOT_AUTH_USER', JSON.stringify({ id: 'match-details-user', username: 'Match Details Tester' })],
+      ]) {
+        let key = await new Promise((resolve, reject) => {
+          const request = db.transaction('encryption-keys', 'readonly').objectStore('encryption-keys').get(keyId);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        if (!key) {
+          key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+          await new Promise((resolve, reject) => {
+            const transaction = db.transaction('encryption-keys', 'readwrite');
+            transaction.objectStore('encryption-keys').add(key, keyId);
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+          });
+        }
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ciphertext = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv: iv.buffer },
+          key,
+          new TextEncoder().encode(value),
+        );
+        await new Promise((resolve, reject) => {
+          const transaction = db.transaction('persisted-clients', 'readwrite');
+          transaction.objectStore('persisted-clients').put({ iv, ciphertext }, keyId);
+          transaction.oncomplete = resolve;
+          transaction.onerror = () => reject(transaction.error);
+          transaction.onabort = () => reject(transaction.error);
+        });
+      }
+    } finally {
+      db.close();
+    }
   });
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.route(/\/api\/games(?:\/[^?]*)?(?:\?.*)?$/, route => route.fulfill({
     status: 200,
     contentType: 'application/json',
