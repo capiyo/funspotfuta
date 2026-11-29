@@ -42,7 +42,6 @@ import {
   webSocketService,
   mergeOpenPokes,
   queryKeys,
-  webSocketService,
   hasScores,
   getFormattedMinuteDisplay,
   resolveFixtureIsLive,

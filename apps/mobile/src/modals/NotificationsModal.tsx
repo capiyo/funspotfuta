@@ -116,7 +116,6 @@ export default function NotificationsScreen({
           comments: counts.unread_comments,
         });
         setPrefs(p);
-        setItems(inbox);
       } catch {
         if (!cancelled) {
           setSummary({ notifications: 0, comments: 0 });
