@@ -156,8 +156,11 @@ try {
         const spare = width - layout.feedCardsRight;
         assert(spare < 100, `Feed content spare width should be <100px at 1920px, got ${spare}`);
       }
-      assert(layout.homeColumns && Math.abs(layout.chatsWidth - layout.homeColumns.width / 2) <= 2,
-        `Chats and Feed should each occupy half of the available columns at ${width}px: ${JSON.stringify({ chatsWidth: layout.chatsWidth, columnsWidth: layout.homeColumns?.width })}`);
+      if (width >= 1201) {
+        const expectedChatsWidth = Math.min(640, Math.max(480, width * 0.34));
+        assert(layout.homeColumns && Math.abs(layout.chatsWidth - expectedChatsWidth) <= 2,
+          `Chats should use the responsive 480–640px desktop width at ${width}px: ${JSON.stringify({ chatsWidth: layout.chatsWidth, expectedChatsWidth, columnsWidth: layout.homeColumns?.width })}`);
+      }
       for (const card of layout.cardChecks) {
         assert(card.leagueCount === 1 && card.leagueVisible, `Expected one visible league line per card; found ${card.leagueCount}`);
         assert(!card.secondaryVisible, 'Redundant secondary league line is visible on desktop');
