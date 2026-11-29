@@ -8,6 +8,10 @@ readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly WEB_DIR="$REPO_ROOT/apps/web"
 readonly DIST_DIR="$WEB_DIR/dist"
 
+# Use the production contact address unless the deploy environment overrides it.
+# The public-page generator rejects missing, placeholder, or malformed addresses.
+export FUNSPOT_CONTACT_EMAIL="${FUNSPOT_CONTACT_EMAIL:-engineercapi@gmail.com}"
+
 # Allow Windows Git Bash users to select npm.cmd explicitly when needed:
 #   NPM_BIN=npm.cmd bash scripts/deploy-funspot-production.sh
 NPM_BIN="${NPM_BIN:-npm}"
@@ -20,7 +24,8 @@ cd "$REPO_ROOT"
 printf '\n== Funspot production deployment ==\n'
 printf 'Repository: %s\n' "$REPO_ROOT"
 printf 'Branch:     %s\n' "$(git branch --show-current)"
-printf 'Site:       https://www.funspot.co.ke (%s)\n\n' "$SITE_ID"
+printf 'Site:       https://www.funspot.co.ke (%s)\n' "$SITE_ID"
+printf 'Contact:    %s\n\n' "$FUNSPOT_CONTACT_EMAIL"
 
 # Install exactly what the committed lockfile specifies.
 printf '== Installing locked dependencies ==\n'
