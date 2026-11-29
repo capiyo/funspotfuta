@@ -151,9 +151,11 @@ try {
   await dialog.waitFor({ state: 'visible', timeout: 15000 });
   const dialogRadius = await dialog.evaluate((element) => getComputedStyle(element).borderRadius);
   assert(parseFloat(dialogRadius) >= 20, 'Match details modal corners are not rounded: ' + dialogRadius);
-  await dialog.getByRole('button', { name: 'LINEUPS' }).waitFor({ state: 'visible' });
+  assert.equal(await dialog.getByRole('button', { name: 'LINEUPS' }).count(), 0,
+    'Lineups tab header stays hidden while statistics are unavailable');
   assert.equal(await dialog.getByRole('button', { name: 'STATS' }).count(), 0,
     'Stats tab must stay hidden until usable statistics exist');
+  await dialog.getByText('4-3-3', { exact: true }).waitFor({ state: 'visible', timeout: 10000 });
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached', timeout: 10000 });
 
@@ -161,6 +163,7 @@ try {
   await openDetails.click();
   dialog = page.getByRole('dialog');
   await dialog.waitFor({ state: 'visible', timeout: 15000 });
+  await dialog.getByRole('button', { name: 'LINEUPS' }).waitFor({ state: 'visible', timeout: 15000 });
   await dialog.getByRole('button', { name: 'STATS' }).waitFor({ state: 'visible', timeout: 15000 });
 
   await page.evaluate(() => {
