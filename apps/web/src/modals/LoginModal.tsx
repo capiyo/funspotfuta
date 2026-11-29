@@ -536,7 +536,7 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
           } as React.CSSProperties}>{acceptTerms ? '✓' : ''}</button>
       <p
           className="flex-1 text-xs leading-5"
-          style={{ color: colors.textTertiary }}>I agree to the <a
+          style={{ color: colors.textSecondary }}>I agree to the <a
           href={TERMS_URL}
           target="_blank"
           rel="noreferrer"

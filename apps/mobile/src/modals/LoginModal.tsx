@@ -669,7 +669,7 @@ export default function LoginModal({ visible, onClose, onSuccess }: LoginModalPr
                         <Text style={{ color: colors.textInverse, fontSize: 12 }}>✓</Text>
                       )}
                     </Pressable>
-                    <Text style={[fanText('caption', colors, colors.textTertiary), { flex: 1 }]}>
+                    <Text style={[fanText('caption', colors, colors.textSecondary), { flex: 1 }]}>
                       I agree to the{' '}
                       <Text style={{ color: colors.primary }} onPress={() => openLink(TERMS_URL)}>
                         Terms
