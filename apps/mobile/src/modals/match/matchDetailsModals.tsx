@@ -405,46 +405,61 @@ export function MatchDetailsModal({
                         </View>
                     </View> : null}
 
-                    {/* Conditional tab bar */}
-                    {hasStats && activeTab !== 'lineups' ? <View style={styles.tabBar}>
-                            <Pressable
-                                style={styles.tab}
-                                onPress={() => setActiveTab('lineups')}
+                    {/* Lineups are always available; Stats appears only when usable data exists. */}
+                    <View style={styles.tabBar}>
+                        <Pressable
+                            style={styles.tab}
+                            onPress={() => setActiveTab('lineups')}
+                        >
+                            <Text
+                                style={[
+                                    styles.tabLabel,
+                                    {
+                                        color: activeTab === 'lineups' ? colors.primary : colors.textSecondary,
+                                    },
+                                ]}
                             >
-                                <Text
-                                    style={[
-                                        styles.tabLabel,
-                                        {
-                                            color: colors.textSecondary,
-                                        },
-                                    ]}
-                                >
-                                    LINEUPS
-                                </Text>
-                                <View style={styles.tabIndicatorEmpty} />
-                            </Pressable>
-                            <Pressable
-                                style={[styles.tab, !hasStats && { display: 'none' }]}
-                                onPress={() => setActiveTab('stats')}
-                            >
-                                <Text
-                                    style={[
-                                        styles.tabLabel,
-                                        {
-                                            color: colors.primary,
-                                        },
-                                    ]}
-                                >
-                                    STATS
-                                </Text>
+                                LINEUPS
+                            </Text>
+                            {activeTab === 'lineups' ? (
                                 <View
                                     style={[
                                         styles.tabIndicator,
                                         { backgroundColor: colors.primary },
                                     ]}
                                 />
+                            ) : (
+                                <View style={styles.tabIndicatorEmpty} />
+                            )}
+                        </Pressable>
+                        {hasStats ? (
+                            <Pressable
+                                style={styles.tab}
+                                onPress={() => setActiveTab('stats')}
+                            >
+                                <Text
+                                    style={[
+                                        styles.tabLabel,
+                                        {
+                                            color: activeTab === 'stats' ? colors.primary : colors.textSecondary,
+                                        },
+                                    ]}
+                                >
+                                    STATS
+                                </Text>
+                                {activeTab === 'stats' ? (
+                                    <View
+                                        style={[
+                                            styles.tabIndicator,
+                                            { backgroundColor: colors.primary },
+                                        ]}
+                                    />
+                                ) : (
+                                    <View style={styles.tabIndicatorEmpty} />
+                                )}
                             </Pressable>
-                    </View> : null}
+                        ) : null}
+                    </View>
 
                     {/* Content */}
                     <View
