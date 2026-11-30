@@ -37,6 +37,8 @@ function LoginRoute() {
       <footer className="border-t border-white/10 pt-5 text-xs opacity-70">
         <nav aria-label="Public pages" className="flex flex-wrap justify-center gap-x-4 gap-y-2">
           <a href="/about">About</a>
+        <a href="/how-it-works">How it works</a>
+          <a href="/how-it-works">How it works</a>
           <a href="/contact">Contact</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Service</a>
