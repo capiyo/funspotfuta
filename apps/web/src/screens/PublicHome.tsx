@@ -15,6 +15,7 @@ export function NotFoundPage() {
         <footer className="mt-12 border-t border-white/[0.08] pt-6 text-xs text-[#91a197]">
           <nav aria-label="Public pages" className="flex flex-wrap justify-center gap-x-5 gap-y-3">
             <a href="/about">About</a>
+            <a href="/how-it-works">How it works</a>
             <a href="/contact">Contact</a>
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms of Service</a>
@@ -59,7 +60,7 @@ export default function PublicHome() {
               <a href="/app/" className="rounded-full bg-emerald-400 px-7 py-3.5 text-sm font-bold text-[#102017] transition hover:bg-emerald-300">
                 Join the community
               </a>
-              <a href="/how-it-works.html" className="rounded-full bg-white/[0.07] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/[0.12]">
+              <a href="/how-it-works" className="rounded-full bg-white/[0.07] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/[0.12]">
                 How Funspot works
               </a>
             </div>
@@ -101,6 +102,7 @@ export default function PublicHome() {
           <p>© Funspot. A community for football fans.</p>
           <nav aria-label="Public pages" className="flex flex-wrap gap-x-5 gap-y-2">
             <a className="hover:text-white" href="/about">About</a>
+            <a className="hover:text-white" href="/how-it-works">How it works</a>
             <a className="hover:text-white" href="/contact">Contact</a>
             <a className="hover:text-white" href="/privacy">Privacy Policy</a>
             <a className="hover:text-white" href="/terms">Terms of Service</a>
