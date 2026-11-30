@@ -53,6 +53,7 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
 
 const aliases: Record<string, string> = {
   '/about.html': '/about',
+  '/how-it-works.html': '/how-it-works',
   '/contact.html': '/contact',
   '/privacy.html': '/privacy',
   '/terms.html': '/terms',
