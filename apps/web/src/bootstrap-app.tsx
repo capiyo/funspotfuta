@@ -37,7 +37,7 @@ export function mountApp(root: HTMLElement): void {
           ...PERSIST_OPTIONS,
         }}
       >
-        <BrowserRouter basename="/app">
+        <BrowserRouter basename="/">
           <App />
         </BrowserRouter>
       </PersistQueryClientProvider>
@@ -83,7 +83,7 @@ export function hydrateApp(root: HTMLElement): void {
         client={queryClient}
         persistOptions={{ persister: indexedDbQueryPersister, maxAge: DAY, ...PERSIST_OPTIONS }}
       >
-        <BrowserRouter basename="/app">
+        <BrowserRouter basename="/">
           <App initialAuthState={{ isInitialized: true }} />
         </BrowserRouter>
       </PersistQueryClientProvider>
