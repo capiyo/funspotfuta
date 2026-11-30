@@ -3,6 +3,21 @@ import { useFanColors } from '@/theme/use-fan-colors';
 
 const ADSENSE_CLIENT_ID = 'ca-pub-4829747375056254';
 const ADSENSE_LAYOUT_KEY = '-fb+5w+4e-db+86';
+const ADSENSE_SCRIPT = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
+let adsenseScriptPromise: Promise<void> | null = null;
+function ensureAdSenseScript(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.reject(new Error('Browser unavailable'));
+  const loaded = document.querySelector<HTMLScriptElement>(`script[src="${ADSENSE_SCRIPT}"]`);
+  if (loaded?.dataset.loaded === 'true') return Promise.resolve();
+  if (adsenseScriptPromise) return adsenseScriptPromise;
+  adsenseScriptPromise = new Promise((resolve, reject) => {
+    const script = loaded ?? document.createElement('script');
+    script.addEventListener('load', () => { script.dataset.loaded = 'true'; resolve(); }, { once: true });
+    script.addEventListener('error', () => { adsenseScriptPromise = null; reject(new Error('AdSense script failed')); }, { once: true });
+    if (!loaded) { script.async = true; script.crossOrigin = 'anonymous'; script.src = ADSENSE_SCRIPT; document.head.appendChild(script); }
+  });
+  return adsenseScriptPromise;
+}
 
 type AdSenseAdProps = {
   /** Existing AdSense in-feed unit slot created for the Funspot publisher. */
@@ -43,17 +58,13 @@ export function AdSenseAd({ slotId, placement, enabled = true }: AdSenseAdProps)
       return;
     }
 
-    if (!pushedRef.current) {
-      pushedRef.current = true;
-      setStatus('pending');
-      try {
-        window.adsbygoogle = window.adsbygoogle || [];
-        window.adsbygoogle.push({});
-      } catch {
-        // Ad blockers, script load failures, and duplicate AdSense pushes should
-        // never break voting, feed scrolling, leaderboard, or chat.
-      }
-    }
+    let cancelled = false;
+    setStatus('pending');
+    void ensureAdSenseScript().then(() => {
+      if (cancelled || pushedRef.current || !adRef.current) return;
+      try { window.adsbygoogle = window.adsbygoogle || []; window.adsbygoogle.push({}); pushedRef.current = true; }
+      catch { /* Ad blockers and unavailable inventory must not break the app. */ }
+    }).catch(() => { /* Ad script failure is non-fatal. */ });
 
     // Keep polling even if React StrictMode replays the effect after cleanup.
     let attempts = 0;
@@ -69,7 +80,7 @@ export function AdSenseAd({ slotId, placement, enabled = true }: AdSenseAdProps)
       }
     }, 300);
 
-    return () => window.clearInterval(poll);
+    return () => { cancelled = true; window.clearInterval(poll); };
   }, [enabled]);
 
   // Production ads are enabled by default on the verified canonical domains.

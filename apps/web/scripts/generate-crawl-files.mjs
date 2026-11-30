@@ -8,7 +8,7 @@ const repoDir = path.resolve(webDir, '../..');
 const distDir = path.join(webDir, 'dist');
 const ssrEntry = path.join(webDir, 'dist-ssr', 'entry-server.js');
 const origin = 'https://www.funspot.co.ke';
-const requiredFooterPaths = ['/about', '/contact', '/privacy', '/terms', '/ads-disclosure'];
+const requiredFooterPaths = ['/about', '/how-it-works', '/contact', '/privacy', '/terms', '/ads-disclosure'];
 const forbidden = [
   'guest_john',
   'mary_ochieng',
@@ -143,6 +143,9 @@ for (const route of publicRoutes) {
   if (!metadata) throw new Error('[crawl-files] Missing metadata for ' + route + '.');
   const renderedPage = await ssrRenderer.renderPublicDocument(route, CONTACT_EMAIL);
   const markup = renderedPage.markup;
+  if (!markup.includes('data-ad-client="ca-pub-4829747375056254"') || !markup.includes('data-ad-slot="9051548379"')) {
+    throw new Error('[crawl-files] Public route ' + route + ' is missing its configured AdSense unit.');
+  }
   const h1Count = (markup.match(/<h1\b/gi) ?? []).length;
   if (h1Count !== 1) throw new Error('[crawl-files] Expected exactly one H1 on ' + route + ', found ' + h1Count + '.');
   assertNoForbidden(markup, route);
@@ -376,6 +379,7 @@ for (const route of ['/login', '/messages/sample-channel', '/comments/sample-pos
   const response = await ssrHandler(new Request(requestUrl));
   const html = await response.text();
   if (response.status !== 200) throw new Error('[crawl-files] Private route ' + route + ' returned HTTP ' + response.status + '.');
+  if (html.includes('pagead/js/adsbygoogle.js')) throw new Error('[crawl-files] AdSense loader must not be added to private route ' + route + '.');
   if (!html.includes('<meta name="robots" content="noindex,follow">') ||
       response.headers.get('x-robots-tag') !== 'noindex, follow') {
     throw new Error('[crawl-files] Private route ' + route + ' is missing noindex,follow.');

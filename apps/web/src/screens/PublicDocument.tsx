@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { CONTACT_EMAIL } from '../config/contact-email.mjs';
 
 export type PublicDocumentMetadata = {
@@ -9,7 +9,26 @@ export type PublicDocumentMetadata = {
 };
 
 const ORIGIN = 'https://www.funspot.co.ke';
+const ADSENSE_CLIENT = 'ca-pub-4829747375056254';
+const PUBLIC_AD_SLOT = '9051548379';
+
+declare global { interface Window { adsbygoogle?: Array<Record<string, never>>; } }
+
+function PublicAdUnit() {
+  const adRef = useRef<HTMLElement | null>(null);
+  const pushedRef = useRef(false);
+  useEffect(() => {
+    if (pushedRef.current || !adRef.current) return;
+    try { window.adsbygoogle = window.adsbygoogle || []; window.adsbygoogle.push({}); pushedRef.current = true; }
+    catch { /* Ads are optional; public information must remain available. */ }
+  }, []);
+  return <aside className="my-10 min-h-[90px] w-full overflow-hidden" aria-label="Advertisement">
+    <p className="mb-2 text-center text-[10px] uppercase tracking-wider text-slate-500">Advertisement</p>
+    <ins ref={(node) => { adRef.current = node; }} className="adsbygoogle" style={{ display: 'block', width: '100%', minHeight: 90 }} data-ad-client={ADSENSE_CLIENT} data-ad-slot={PUBLIC_AD_SLOT} data-ad-format="fluid" data-ad-layout-key="-fb+5w+4e-db+86" data-full-width-responsive="true" />
+  </aside>;
+}
 const pageMetadata: Record<string, { title: string; description: string }> = {
+  '/how-it-works': { title: 'How Funspot Works | Fixtures, Channels and Football Fans', description: 'Learn how Funspot brings football fixtures, match discussions, channels, community predictions and supporter leaderboards together.' },
   '/about': {
     title: 'About Funspot | Football Fan Community in Kenya',
     description: 'Meet Funspot, an independent football fan community created in Nairobi for fixtures, match conversations and community predictions.',
@@ -71,6 +90,7 @@ function PublicFooter() {
     <footer className="mt-14 border-t border-slate-200 pt-7 text-sm text-slate-600">
       <nav aria-label="Public pages" className="flex flex-wrap gap-x-5 gap-y-3">
         <a href="/about">About</a>
+        <a href="/how-it-works">How it works</a>
         <a href="/contact">Contact</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms of Service</a>
@@ -87,6 +107,7 @@ function PageShell({ children }: { children: ReactNode }) {
       <article className="mx-auto max-w-3xl">
         <a href="/" className="text-sm font-semibold text-emerald-700">← Back to Funspot</a>
         {children}
+        <PublicAdUnit />
         <PublicFooter />
       </article>
     </main>
@@ -165,6 +186,22 @@ function TermsPage({ email }: { email: string }) {
   </PageShell>;
 }
 
+function HowItWorksPage() {
+  return <PageShell>
+    <h1 className="mt-8 text-3xl font-bold tracking-tight text-slate-950">How Funspot Works</h1>
+    <p className="mt-5 leading-8">Funspot brings football supporters together around fixtures, teams and shared conversations. You can browse public information first, then create an account to take part in community features. The service is designed around supporter discussion and participation, not as a bookmaker or a source of guaranteed sporting outcomes.</p>
+    <h2 className="mt-8 text-xl font-semibold text-slate-950">1. Follow fixtures</h2>
+    <p className="mt-3 leading-8">Fixtures organise the experience around upcoming and completed matches. Match information can include the teams, competition, schedule and status. Schedules and match events may change, and third-party fixture data can occasionally be delayed or corrected.</p>
+    <h2 className="mt-8 text-xl font-semibold text-slate-950">2. Join conversations and channels</h2>
+    <p className="mt-3 leading-8">Supporters can discuss a match, share posts and join channels built around football interests. Keep conversations respectful, publish only material you have permission to share, and use reporting tools when content appears harmful or inappropriate. Community content represents its authors and is not necessarily an official view of Funspot.</p>
+    <h2 className="mt-8 text-xl font-semibold text-slate-950">3. Participate in community predictions</h2>
+    <p className="mt-3 leading-8">Where prediction features are available, members can record their opinion about a sporting outcome. The service may show participation points and leaderboard standings. Points are in-app units only: they are not deposits, cash balances, withdrawable funds or guaranteed prizes. Predictions are uncertain and should never be treated as financial advice or a promise of a result.</p>
+    <h2 className="mt-8 text-xl font-semibold text-slate-950">4. Manage your account safely</h2>
+    <p className="mt-3 leading-8">Use accurate account information, keep passwords and verification codes private, and contact support if you suspect unauthorised access. Read the <a className="text-emerald-700 underline" href="/privacy">Privacy Policy</a> and <a className="text-emerald-700 underline" href="/terms">Terms of Service</a> before participating.</p>
+    <p className="mt-6 leading-8">For help, visit the <a className="text-emerald-700 underline" href="/contact">Contact page</a>. Funspot is an independent football fan community and is not affiliated with football clubs, leagues or governing bodies.</p>
+  </PageShell>;
+}
+
 function AdsDisclosurePage() {
   return <PageShell>
     <h1 className="mt-8 text-3xl font-bold tracking-tight text-slate-950">Cookie and Ads Disclosure</h1>
@@ -186,6 +223,7 @@ export default function PublicDocument({ path, contactEmail = CONTACT_EMAIL }: {
   if (route === '/contact') return <ContactPage email={contactEmail} />;
   if (route === '/privacy') return <PrivacyPage email={contactEmail} />;
   if (route === '/terms') return <TermsPage email={contactEmail} />;
+  if (route === '/how-it-works') return <HowItWorksPage />;
   if (route === '/ads-disclosure') return <AdsDisclosurePage />;
   return <PageShell><h1 className="mt-8 text-3xl font-bold text-slate-950">Page not found</h1></PageShell>;
 }

@@ -43,7 +43,7 @@ function AdSenseSlide({ slot }: { slot: string }) {
     };
 
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${ADSENSE_SCRIPT}?client=${ADSENSE_CLIENT}"]`);
-    if (existing?.dataset.loaded === 'true' || (window as AdSenseWindow).adsbygoogle) {
+    if (existing?.dataset.loaded === 'true') {
       pushAd();
     } else {
       const script = existing ?? document.createElement('script');
@@ -52,6 +52,7 @@ function AdSenseSlide({ slot }: { slot: string }) {
         pushAd();
       };
       script.addEventListener('load', onLoad, { once: true });
+      script.addEventListener('error', () => { cancelled = true; }, { once: true });
       if (!existing) {
         script.async = true;
         script.crossOrigin = 'anonymous';
