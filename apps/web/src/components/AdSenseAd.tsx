@@ -59,33 +59,43 @@ export function AdSenseAd({ slotId, placement, enabled = true }: AdSenseAdProps)
     }
 
     let cancelled = false;
+    let poll: number | undefined;
     setStatus('pending');
     void ensureAdSenseScript().then(() => {
       if (cancelled || pushedRef.current || !adRef.current) return;
-      try { window.adsbygoogle = window.adsbygoogle || []; window.adsbygoogle.push({}); pushedRef.current = true; }
-      catch { /* Ad blockers and unavailable inventory must not break the app. */ }
+      try {
+        window.adsbygoogle = window.adsbygoogle || [];
+        window.adsbygoogle.push({});
+        pushedRef.current = true;
+
+        // Start the fill-status timeout only after the script is ready and the
+        // slot has actually been submitted. Slow script downloads get no penalty.
+        let attempts = 0;
+        poll = window.setInterval(() => {
+          attempts += 1;
+          const adStatus = adRef.current?.getAttribute('data-ad-status');
+          if (adStatus === 'filled') {
+            setStatus('filled');
+            if (poll !== undefined) window.clearInterval(poll);
+          } else if (adStatus === 'unfilled' || attempts >= 60) {
+            setStatus('unfilled');
+            if (poll !== undefined) window.clearInterval(poll);
+          }
+        }, 500);
+      } catch {
+        // Ad blockers and unavailable inventory must not break the app.
+      }
     }).catch(() => { /* Ad script failure is non-fatal. */ });
 
-    // Keep polling even if React StrictMode replays the effect after cleanup.
-    let attempts = 0;
-    const poll = window.setInterval(() => {
-      attempts += 1;
-      const adStatus = adRef.current?.getAttribute('data-ad-status');
-      if (adStatus === 'filled') {
-        setStatus('filled');
-        window.clearInterval(poll);
-      } else if (adStatus === 'unfilled' || attempts >= 20) {
-        setStatus('unfilled');
-        window.clearInterval(poll);
-      }
-    }, 300);
-
-    return () => { cancelled = true; window.clearInterval(poll); };
+    return () => {
+      cancelled = true;
+      if (poll !== undefined) window.clearInterval(poll);
+    };
   }, [enabled]);
 
   // Production ads are enabled by default on the verified canonical domains.
   // Set VITE_ADSENSE_ENABLED=false only to disable manually placed units; the
-  // global loader remains scoped to funspot.co.ke/www.funspot.co.ke in main.tsx.
+  // script loading is scoped to the moment an enabled ad placement mounts.
   if (
     !import.meta.env.PROD
     || import.meta.env.VITE_ADSENSE_ENABLED === 'false'
