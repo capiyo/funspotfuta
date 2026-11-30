@@ -354,6 +354,9 @@ for (const route of ['/', ...publicRoutes]) {
   if (response.status !== 200) {
     throw new Error('[crawl-files] SSR route ' + route + ' returned HTTP ' + response.status + '.');
   }
+  if (route !== '/' && (!html.includes('pagead/js/adsbygoogle.js?client=ca-pub-4829747375056254') || !html.includes('data-ad-slot="9051548379"'))) {
+    throw new Error('[crawl-files] Public HTTP SSR route ' + route + ' is missing its AdSense loader or ad unit.');
+  }
   const h1Count = (html.match(/<h1\b/gi) ?? []).length;
   if (h1Count !== 1) throw new Error('[crawl-files] HTTP SSR route ' + route + ' has ' + h1Count + ' H1 elements.');
   assertNoForbidden(html, 'HTTP SSR ' + route);
