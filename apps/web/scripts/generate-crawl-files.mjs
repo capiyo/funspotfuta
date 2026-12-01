@@ -66,10 +66,9 @@ function withMetadata(html, metadata) {
     .replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + escapeHtml(metadata.title) + '">')
     .replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + escapeHtml(metadata.description) + '">')
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, jsonLd)
-    .replace('</head>', adsScript + '</head>');
+    ;
 }
 
-const adsScript = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4829747375056254" crossorigin="anonymous"></script>';
 const ssrBundle = await readFile(ssrEntry, 'utf8');
 for (const symbol of ['renderApp', 'renderNotFound', 'renderPublicDocument', 'getPublicDocumentMetadata', 'getPublicDocumentRoutes']) {
   if (!ssrBundle.includes(symbol)) throw new Error('[crawl-files] The production React SSR bundle is missing ' + symbol + '.');
@@ -143,9 +142,6 @@ for (const route of publicRoutes) {
   if (!metadata) throw new Error('[crawl-files] Missing metadata for ' + route + '.');
   const renderedPage = await ssrRenderer.renderPublicDocument(route, CONTACT_EMAIL);
   const markup = renderedPage.markup;
-  if (!markup.includes('data-ad-client="ca-pub-4829747375056254"') || !markup.includes('data-ad-slot="9051548379"')) {
-    throw new Error('[crawl-files] Public route ' + route + ' is missing its configured AdSense unit.');
-  }
   const h1Count = (markup.match(/<h1\b/gi) ?? []).length;
   if (h1Count !== 1) throw new Error('[crawl-files] Expected exactly one H1 on ' + route + ', found ' + h1Count + '.');
   assertNoForbidden(markup, route);
@@ -242,7 +238,6 @@ console.info('[crawl-files] Generated ' + results.length + ' SSR public pages, r
 const functionSource = String.raw`import { renderApp, renderNotFound, renderPublicDocument, getPublicDocumentMetadata } from "../../apps/web/dist-ssr/entry-server.js";
 const template = __SHELL__;
 const contactEmail = __CONTACT_EMAIL__;
-const adsScript = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4829747375056254" crossorigin="anonymous"></script>';
 
 function withQueryState(html, serializedState) {
   const script = '<script id="funspot-query-state" type="application/json">' + serializedState + '</script>';
@@ -268,7 +263,7 @@ function withMetadata(html, metadata) {
     .replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + escapeHtml(metadata.title) + '">')
     .replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + escapeHtml(metadata.description) + '">')
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, jsonLd)
-    .replace('</head>', adsScript + '</head>');
+    ;
 }
 function addNoindex(html) {
   const tag = '<meta name="robots" content="noindex,follow">';
@@ -353,9 +348,6 @@ for (const route of ['/', ...publicRoutes]) {
   const html = await response.text();
   if (response.status !== 200) {
     throw new Error('[crawl-files] SSR route ' + route + ' returned HTTP ' + response.status + '.');
-  }
-  if (route !== '/' && (!html.includes('pagead/js/adsbygoogle.js?client=ca-pub-4829747375056254') || !html.includes('data-ad-slot="9051548379"'))) {
-    throw new Error('[crawl-files] Public HTTP SSR route ' + route + ' is missing its AdSense loader or ad unit.');
   }
   const h1Count = (html.match(/<h1\b/gi) ?? []).length;
   if (h1Count !== 1) throw new Error('[crawl-files] HTTP SSR route ' + route + ' has ' + h1Count + ' H1 elements.');
