@@ -408,7 +408,7 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
           type="button"
           onClick={action}
           disabled={loading}
-          className="mt-1 flex w-full items-center justify-center rounded-full px-4 py-3.5 font-semibold disabled:opacity-60"
+          className="login-submit-button mt-1 flex w-full items-center justify-center rounded-full px-4 py-3.5 font-semibold disabled:opacity-60"
           style={{ background: colors.primary, color: colors.textInverse, ...fanText('body', colors, colors.textInverse) }}>
       {loading ? <span
           className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-r-transparent"
@@ -446,6 +446,70 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
   const inputStyle = { borderColor: colors.border, background: 'transparent', color: colors.textPrimary, '--tw-ring-color': colors.primary } as React.CSSProperties;
   if (!visible) return null;
   return createPortal(
+
+      <style>{`
+        body:has(.home-screen) [role="dialog"] .login-terms-toggle {
+          width: 22px !important;
+          min-width: 22px !important;
+          height: 22px !important;
+          min-height: 22px !important;
+          padding: 0 !important;
+          border: 2px solid #9de4b0 !important;
+          border-radius: 50% !important;
+          background: #14231b !important;
+          color: #07130b !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          line-height: 1 !important;
+          font-size: 13px !important;
+          font-weight: 900 !important;
+          flex: 0 0 22px !important;
+          box-shadow: none !important;
+        }
+        body:has(.home-screen) [role="dialog"] .login-submit-button {
+          display: flex !important;
+          position: sticky !important;
+          bottom: 0 !important;
+          z-index: 3 !important;
+          min-height: 50px !important;
+          flex: 0 0 auto !important;
+          margin-top: 8px !important;
+          padding: 14px 16px !important;
+          border: 0 !important;
+          border-radius: 9999px !important;
+          background: #9de4b0 !important;
+          color: #07130b !important;
+          opacity: 1 !important;
+          visibility: visible !important;
+          box-shadow: 0 5px 18px rgba(0,0,0,.28) !important;
+        }
+        body:has(.home-screen) [role="dialog"] .login-modal-panel {
+          display: flex !important;
+          flex-direction: column !important;
+          max-height: 90dvh !important;
+          min-height: 0 !important;
+          overflow: hidden !important;
+        }
+        body:has(.home-screen) [role="dialog"] .login-modal-scroll {
+          flex: 1 1 auto !important;
+          min-height: 0 !important;
+          max-height: calc(90dvh - 112px) !important;
+          overflow-y: auto !important;
+          overscroll-behavior: contain;
+          padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+        }
+        @media (max-width: 650px) {
+          body:has(.home-screen) [role="dialog"] .login-modal-panel {
+            max-height: 90dvh !important;
+            margin-bottom: 0 !important;
+            padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+          }
+          body:has(.home-screen) [role="dialog"] .login-modal-scroll {
+            max-height: calc(90dvh - 112px) !important;
+          }
+        }
+      `}</style>
     <div
           className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/50 sm:items-center sm:p-5"
           onMouseDown={(event) => { if (event.target === event.currentTarget) resetAndClose(); }}>
@@ -454,7 +518,7 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
           role="dialog"
           aria-modal="true"
           aria-labelledby="login-modal-title"
-          className="relative w-full max-w-lg overflow-hidden mb-2 rounded-3xl px-5 pb-7 pt-3 shadow-2xl"
+          className="login-modal-panel relative flex w-full max-w-lg flex-col overflow-hidden mb-2 rounded-3xl px-5 pb-7 pt-3 shadow-2xl"
           style={{ maxHeight: 'min(90dvh, 850px)', background: colors.background }}
           onMouseDown={(event) => event.stopPropagation()}>
       <div
@@ -477,7 +541,7 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
           style={{ color: colors.textTertiary }}>✕</button>
       </div>
       <div
-          className="no-scrollbar overflow-y-auto pr-1"
+          className="login-modal-scroll no-scrollbar min-h-0 flex-1 overflow-y-auto pr-1"
           style={{ maxHeight: 'calc(min(90dvh, 850px) - 85px)' }}>
           {step === 'phone' && <div
           className="flex flex-col gap-3">
@@ -525,7 +589,7 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
           role="checkbox"
           aria-checked={acceptTerms}
           onClick={() => setAcceptTerms((value) => !value)}
-          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2"
+          className="login-terms-toggle mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2"
           style={{ borderColor: colors.primary, background: acceptTerms ? colors.primary : colors.surface, color: colors.textInverse, boxShadow: acceptTerms ? 'none' : `inset 0 0 0 1px ${colors.primary}20` }}>{acceptTerms ? '✓' : ''}</button>
       <p
           className="flex-1 text-xs leading-5"
