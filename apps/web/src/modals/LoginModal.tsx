@@ -446,6 +446,7 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
   const inputStyle = { borderColor: colors.border, background: 'transparent', color: colors.textPrimary, '--tw-ring-color': colors.primary } as React.CSSProperties;
   if (!visible) return null;
   return createPortal(
+      <>
       <style>{`
         body:has(.home-screen) [role="dialog"] .login-terms-radio {
           appearance: none !important;
@@ -766,7 +767,8 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
       </section>
       </div>, document.body,
       )}
-    </div>,
+    </div>
+      </>,
     document.body,
   );
 }
