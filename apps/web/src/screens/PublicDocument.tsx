@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { CONTACT_EMAIL } from '../config/contact-email.mjs';
 
 export type PublicDocumentMetadata = {
@@ -9,24 +9,6 @@ export type PublicDocumentMetadata = {
 };
 
 const ORIGIN = 'https://www.funspot.co.ke';
-const ADSENSE_CLIENT = 'ca-pub-4829747375056254';
-const PUBLIC_AD_SLOT = '9051548379';
-
-declare global { interface Window { adsbygoogle?: Array<Record<string, never>>; } }
-
-function PublicAdUnit() {
-  const adRef = useRef<HTMLElement | null>(null);
-  const pushedRef = useRef(false);
-  useEffect(() => {
-    if (pushedRef.current || !adRef.current) return;
-    try { window.adsbygoogle = window.adsbygoogle || []; window.adsbygoogle.push({}); pushedRef.current = true; }
-    catch { /* Ads are optional; public information must remain available. */ }
-  }, []);
-  return <aside className="my-10 min-h-[90px] w-full overflow-hidden" aria-label="Advertisement">
-    <p className="mb-2 text-center text-[10px] uppercase tracking-wider text-slate-500">Advertisement</p>
-    <ins ref={(node) => { adRef.current = node; }} className="adsbygoogle" style={{ display: 'block', width: '100%', minHeight: 90 }} data-ad-client={ADSENSE_CLIENT} data-ad-slot={PUBLIC_AD_SLOT} data-ad-format="fluid" data-ad-layout-key="-fb+5w+4e-db+86" data-full-width-responsive="true" />
-  </aside>;
-}
 const pageMetadata: Record<string, { title: string; description: string }> = {
   '/how-it-works': { title: 'How Funspot Works | Fixtures, Channels and Football Fans', description: 'Learn how Funspot brings football fixtures, match discussions, channels, community predictions and supporter leaderboards together.' },
   '/about': {
@@ -108,7 +90,6 @@ function PageShell({ children }: { children: ReactNode }) {
       <article className="mx-auto max-w-3xl">
         <a href="/" className="text-sm font-semibold text-emerald-700">← Back to Funspot</a>
         {children}
-        <PublicAdUnit />
         <PublicFooter />
       </article>
     </main>
