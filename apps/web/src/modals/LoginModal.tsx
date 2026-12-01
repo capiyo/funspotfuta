@@ -518,37 +518,37 @@ export default function LoginModal({ visible = true, onClose, onSuccess }: Login
             {phoneInput.trim().length > 0 && <p
           className="-mt-1 text-xs"
           style={{ color: colors.primary }}>Will send to: {buildE164(phoneInput, country.dial)}</p>}
-            <div
-          className="flex items-start gap-2 pt-1">
-      <button
-          type="button"
-          role="checkbox"
-          aria-checked={acceptTerms}
-          onClick={() => setAcceptTerms((value) => !value)}
-          className="mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+            <label
+          className="flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-3"
           style={{
-            borderColor: acceptTerms ? colors.primary : colors.textSecondary,
-            background: acceptTerms ? colors.primary : colors.surfaceSunken,
-            color: colors.textInverse,
-            boxShadow: acceptTerms ? `0 0 0 2px ${colors.primary}30` : 'none',
-            '--tw-ring-color': colors.primary,
-            '--tw-ring-offset-color': colors.background,
-          } as React.CSSProperties}>{acceptTerms ? '✓' : ''}</button>
-      <p
-          className="flex-1 text-xs leading-5"
-          style={{ color: colors.textSecondary }}>I agree to the <a
+            borderColor: acceptTerms ? '#7df162' : '#52645a',
+            background: acceptTerms ? 'rgba(125, 241, 98, 0.09)' : '#17231c',
+            color: '#f1f7f2',
+            boxShadow: acceptTerms ? '0 0 0 1px rgba(125, 241, 98, 0.28)' : 'none',
+          }}>
+      <input
+          type="checkbox"
+          checked={acceptTerms}
+          onChange={(event) => setAcceptTerms(event.target.checked)}
+          aria-label="I agree to the Terms and Privacy Policy"
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-lime-400"
+          style={{ accentColor: '#7df162', opacity: 1 }}
+      />
+      <span
+          className="flex-1 text-[13px] leading-5"
+          style={{ color: '#f1f7f2', opacity: 1 }}>I agree to the <a
           href={TERMS_URL}
           target="_blank"
           rel="noreferrer"
-          className="underline"
-          style={{ color: colors.primary }}>Terms</a> and <a
+          className="font-semibold underline underline-offset-2"
+          style={{ color: '#9df58a' }}>Terms</a> and <a
           href={PRIVACY_URL}
           target="_blank"
           rel="noreferrer"
-          className="underline"
-          style={{ color: colors.primary }}>Privacy Policy</a>
-      </p>
-      </div>
+          className="font-semibold underline underline-offset-2"
+          style={{ color: '#9df58a' }}>Privacy Policy</a>
+      </span>
+      </label>
             {renderButton('Send OTP', () => { void handleSendOtp(); })}
           </div>}
 
